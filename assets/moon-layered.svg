@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 200 200" role="img" aria-label="layered cartoon Moon">
+  <defs>
+    <clipPath id="moonDisc">
+      <circle cx="100" cy="100" r="91"/>
+    </clipPath>
+
+    <radialGradient id="moonSurface" cx="34%" cy="28%" r="82%">
+      <stop offset="0%" stop-color="#fffdf2"/>
+      <stop offset="34%" stop-color="#e8e4d7"/>
+      <stop offset="68%" stop-color="#b8b2a6"/>
+      <stop offset="100%" stop-color="#6d6f78"/>
+    </radialGradient>
+
+    <radialGradient id="moonRimGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="68%" stop-color="#dfeaff" stop-opacity="0"/>
+      <stop offset="87%" stop-color="#dfeaff" stop-opacity=".42"/>
+      <stop offset="100%" stop-color="#dfeaff" stop-opacity="0"/>
+    </radialGradient>
+
+    <radialGradient id="moonShade" cx="38%" cy="30%" r="76%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity=".5"/>
+      <stop offset="34%" stop-color="#ffffff" stop-opacity="0"/>
+      <stop offset="70%" stop-color="#151724" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#151724" stop-opacity=".62"/>
+    </radialGradient>
+
+    <linearGradient id="mareFill" x1="0" x2="1" y1="0" y2="1">
+      <stop offset="0%" stop-color="#b8b7b2" stop-opacity=".88"/>
+      <stop offset="100%" stop-color="#888b90" stop-opacity=".84"/>
+    </linearGradient>
+
+    <filter id="moonSoftLift" x="-12%" y="-12%" width="124%" height="124%">
+      <feDropShadow dx="0" dy="1.2" stdDeviation=".9" flood-color="#3a3b42" flood-opacity=".24"/>
+    </filter>
+
+    <filter id="moonCrispShadow" x="-18%" y="-18%" width="136%" height="136%">
+      <feDropShadow dx="1.2" dy="1.4" stdDeviation=".75" flood-color="#4d4e56" flood-opacity=".28"/>
+    </filter>
+
+    <filter id="moonGlow" x="-22%" y="-22%" width="144%" height="144%">
+      <feGaussianBlur stdDeviation="2.4" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <circle cx="100" cy="100" r="99" fill="url(#moonRimGlow)" filter="url(#moonGlow)" opacity=".9"/>
+
+  <g clip-path="url(#moonDisc)">
+    <circle cx="100" cy="100" r="91" fill="url(#moonSurface)"/>
+
+    <g opacity=".28" fill="none" stroke="#f6f4eb" stroke-linecap="round">
+      <path d="M18 84C46 74 72 78 98 86C127 95 153 96 183 84" stroke-width="2"/>
+      <path d="M14 125C43 116 74 120 101 130C128 140 157 141 188 130" stroke-width="1.8"/>
+      <path d="M35 48C57 40 80 42 100 51" stroke-width="1.5"/>
+    </g>
+
+    <g filter="url(#moonSoftLift)" opacity=".7">
+      <path fill="url(#mareFill)" d="M43 61C58 47 79 53 84 73C90 95 75 117 55 111C40 106 32 77 43 61Z"/>
+      <path fill="url(#mareFill)" d="M112 45C130 36 154 43 162 59C171 77 154 87 133 83C114 79 100 61 112 45Z"/>
+      <path fill="url(#mareFill)" d="M109 113C126 102 151 108 159 126C168 146 151 163 128 160C106 157 91 127 109 113Z"/>
+      <path fill="#a3a4a3" d="M83 128C95 122 108 128 110 141C101 151 84 151 77 141C73 136 76 131 83 128Z" opacity=".6"/>
+      <path fill="#c6c2b8" d="M142 94C153 90 164 96 166 108C158 117 143 116 136 107C132 102 135 97 142 94Z" opacity=".52"/>
+    </g>
+
+    <g filter="url(#moonCrispShadow)">
+      <g opacity=".9">
+        <circle cx="70" cy="84" r="11.5" fill="#9d9d99"/>
+        <circle cx="67" cy="81" r="8.1" fill="#cfcac0"/>
+        <circle cx="63" cy="77" r="3" fill="#f6f3ea" opacity=".58"/>
+      </g>
+      <g opacity=".78">
+        <circle cx="126" cy="58" r="8.6" fill="#97989a"/>
+        <circle cx="123" cy="55" r="5.8" fill="#c9c5bc"/>
+      </g>
+      <g opacity=".82">
+        <circle cx="136" cy="139" r="13.5" fill="#8d8f92"/>
+        <circle cx="132" cy="135" r="9" fill="#c2beb5"/>
+        <circle cx="127" cy="131" r="3.4" fill="#f1ede4" opacity=".5"/>
+      </g>
+      <g opacity=".72">
+        <circle cx="55" cy="143" r="8.2" fill="#989895"/>
+        <circle cx="52" cy="140" r="5.3" fill="#c8c4ba"/>
+      </g>
+      <g opacity=".68">
+        <circle cx="157" cy="101" r="6.8" fill="#929498"/>
+        <circle cx="155" cy="99" r="4.4" fill="#c6c1b8"/>
+      </g>
+    </g>
+
+    <g fill="#70727a" opacity=".55">
+      <circle cx="88" cy="39" r="3.8"/>
+      <circle cx="40" cy="103" r="4.5"/>
+      <circle cx="97" cy="75" r="3.2"/>
+      <circle cx="145" cy="87" r="3.6"/>
+      <circle cx="116" cy="163" r="3.4"/>
+      <circle cx="166" cy="55" r="2.7"/>
+      <circle cx="70" cy="122" r="2.8"/>
+    </g>
+
+    <g fill="#ffffff" opacity=".36">
+      <circle cx="86" cy="37" r="1.5"/>
+      <circle cx="38" cy="100" r="1.6"/>
+      <circle cx="95" cy="73" r="1.1"/>
+      <circle cx="143" cy="85" r="1.3"/>
+      <circle cx="164" cy="53" r="1"/>
+    </g>
+
+    <path d="M23 62C39 26 77 8 116 15C152 21 181 49 190 86C179 53 150 30 114 25C76 20 42 35 23 62Z" fill="#fffdf7" opacity=".25"/>
+    <circle cx="100" cy="100" r="91" fill="url(#moonShade)"/>
+  </g>
+</svg>

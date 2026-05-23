@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 200 200" role="img" aria-label="layered cartoon Earth">
+  <defs>
+    <clipPath id="earthDisc">
+      <circle cx="100" cy="100" r="92"/>
+    </clipPath>
+
+    <radialGradient id="ocean" cx="36%" cy="30%" r="82%">
+      <stop offset="0%" stop-color="#9ee1ff"/>
+      <stop offset="46%" stop-color="#1f8ee8"/>
+      <stop offset="78%" stop-color="#1762b2"/>
+      <stop offset="100%" stop-color="#082b64"/>
+    </radialGradient>
+
+    <linearGradient id="land" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0%" stop-color="#8bd86c"/>
+      <stop offset="58%" stop-color="#3fb26b"/>
+      <stop offset="100%" stop-color="#23865a"/>
+    </linearGradient>
+
+    <radialGradient id="sphereShade" cx="40%" cy="35%" r="74%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity=".5"/>
+      <stop offset="34%" stop-color="#ffffff" stop-opacity="0"/>
+      <stop offset="72%" stop-color="#001022" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#001022" stop-opacity=".68"/>
+    </radialGradient>
+
+    <radialGradient id="atmosphere" cx="50%" cy="50%" r="50%">
+      <stop offset="66%" stop-color="#7cc8ff" stop-opacity="0"/>
+      <stop offset="84%" stop-color="#7cc8ff" stop-opacity=".55"/>
+      <stop offset="100%" stop-color="#7cc8ff" stop-opacity="0"/>
+    </radialGradient>
+
+    <filter id="landLift" x="-8%" y="-8%" width="116%" height="116%">
+      <feDropShadow dx="0" dy="1.1" stdDeviation=".7" flood-color="#06335f" flood-opacity=".32"/>
+    </filter>
+
+    <filter id="cloudSoft" x="-12%" y="-12%" width="124%" height="124%">
+      <feGaussianBlur stdDeviation=".65"/>
+    </filter>
+  </defs>
+
+  <circle cx="100" cy="100" r="99" fill="url(#atmosphere)"/>
+
+  <g clip-path="url(#earthDisc)">
+    <circle cx="100" cy="100" r="92" fill="url(#ocean)"/>
+
+    <g opacity=".24" fill="none" stroke="#9be8ff" stroke-width="1.5">
+      <path d="M20 86C50 78 75 82 100 91C126 100 151 101 182 89"/>
+      <path d="M8 130C42 121 73 125 101 136C128 146 157 147 190 136"/>
+    </g>
+
+    <g>
+      <animateTransform attributeName="transform" type="translate" from="0 0" to="-200 0" dur="34s" repeatCount="indefinite"/>
+
+      <g filter="url(#landLift)" stroke="#15704b" stroke-width="1.4" stroke-linejoin="round">
+        <path fill="url(#land)" d="M31 55C43 42 60 45 70 58C80 56 88 63 83 73C78 82 70 92 58 90C48 88 46 79 37 78C27 77 23 65 31 55Z"/>
+        <path fill="url(#land)" d="M71 96C84 99 87 111 82 124C78 135 81 146 70 158C60 145 56 132 61 119C65 109 58 100 71 96Z"/>
+        <path fill="#86d36f" d="M75 34C88 30 99 37 94 48C83 52 73 47 75 34Z"/>
+        <path fill="url(#land)" d="M108 60C119 51 132 54 137 64C128 67 119 73 113 82C129 87 139 100 135 118C131 137 117 149 105 140C95 126 99 105 105 92C99 81 96 68 108 60Z"/>
+        <path fill="url(#land)" d="M135 55C153 45 177 51 184 67C176 78 162 73 153 82C144 93 132 88 128 75C125 64 129 59 135 55Z"/>
+        <path fill="url(#land)" d="M148 136C160 130 174 136 177 148C168 158 151 158 143 148C139 143 142 139 148 136Z"/>
+        <path fill="#74c965" d="M140 101C147 98 154 103 153 111C146 116 138 111 140 101Z"/>
+        <path fill="#74c965" d="M167 92C173 91 178 96 176 102C169 104 164 99 167 92Z"/>
+      </g>
+      <g fill="#b7df70" opacity=".38">
+        <path d="M42 57C52 51 63 54 68 62C58 63 49 67 39 72C34 67 35 61 42 57Z"/>
+        <path d="M113 67C121 61 130 63 132 70C123 72 117 77 112 84C107 78 107 71 113 67Z"/>
+        <path d="M111 101C122 105 128 114 126 126C119 135 110 137 104 130C108 120 109 110 111 101Z"/>
+      </g>
+
+      <g transform="translate(200,0)" filter="url(#landLift)" stroke="#15704b" stroke-width="1.4" stroke-linejoin="round">
+        <path fill="url(#land)" d="M31 55C43 42 60 45 70 58C80 56 88 63 83 73C78 82 70 92 58 90C48 88 46 79 37 78C27 77 23 65 31 55Z"/>
+        <path fill="url(#land)" d="M71 96C84 99 87 111 82 124C78 135 81 146 70 158C60 145 56 132 61 119C65 109 58 100 71 96Z"/>
+        <path fill="#86d36f" d="M75 34C88 30 99 37 94 48C83 52 73 47 75 34Z"/>
+        <path fill="url(#land)" d="M108 60C119 51 132 54 137 64C128 67 119 73 113 82C129 87 139 100 135 118C131 137 117 149 105 140C95 126 99 105 105 92C99 81 96 68 108 60Z"/>
+        <path fill="url(#land)" d="M135 55C153 45 177 51 184 67C176 78 162 73 153 82C144 93 132 88 128 75C125 64 129 59 135 55Z"/>
+        <path fill="url(#land)" d="M148 136C160 130 174 136 177 148C168 158 151 158 143 148C139 143 142 139 148 136Z"/>
+        <path fill="#74c965" d="M140 101C147 98 154 103 153 111C146 116 138 111 140 101Z"/>
+        <path fill="#74c965" d="M167 92C173 91 178 96 176 102C169 104 164 99 167 92Z"/>
+      </g>
+    </g>
+
+    <g filter="url(#cloudSoft)">
+      <animateTransform attributeName="transform" type="translate" from="0 0" to="-200 0" dur="48s" repeatCount="indefinite"/>
+
+      <g fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M-14 67C19 54 48 58 74 66C103 76 129 78 163 63C183 55 202 57 220 65" stroke-width="9" opacity=".66"/>
+        <path d="M18 112C49 101 75 109 99 116C124 124 150 123 181 110C195 105 209 106 222 113" stroke-width="10" opacity=".58"/>
+        <path d="M-8 145C20 135 45 137 68 146C93 156 117 158 146 145C162 138 179 138 196 146" stroke-width="8" opacity=".5"/>
+        <path d="M42 42C57 37 73 39 87 47" stroke-width="7" opacity=".72"/>
+        <path d="M126 151C141 146 158 148 174 156" stroke-width="7" opacity=".62"/>
+      </g>
+
+      <g transform="translate(200,0)" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M-14 67C19 54 48 58 74 66C103 76 129 78 163 63C183 55 202 57 220 65" stroke-width="9" opacity=".66"/>
+        <path d="M18 112C49 101 75 109 99 116C124 124 150 123 181 110C195 105 209 106 222 113" stroke-width="10" opacity=".58"/>
+        <path d="M-8 145C20 135 45 137 68 146C93 156 117 158 146 145C162 138 179 138 196 146" stroke-width="8" opacity=".5"/>
+        <path d="M42 42C57 37 73 39 87 47" stroke-width="7" opacity=".72"/>
+        <path d="M126 151C141 146 158 148 174 156" stroke-width="7" opacity=".62"/>
+      </g>
+    </g>
+
+    <circle cx="100" cy="100" r="92" fill="url(#sphereShade)"/>
+  </g>
+</svg>

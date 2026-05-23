@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>太阳系 · 我的演讲</title>
+
+<!-- 字体：站酷快乐体（圆润可爱，贴合幼儿主题）做标题；Baloo 2 做拼音/英文数字 -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&family=Baloo+2:wght@500;700;800&display=swap">
+
+<style>
+/* ===========================================
+   主题变量（改这里就能改整体外观）
+   =========================================== */
+:root {
+  --gold-1: #ffe98a;
+  --gold-2: #ff9d3c;
+  --ink-soft: #aab4e8;
+  --font-title: "ZCOOL KuaiLe", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-pinyin: "Baloo 2", "ZCOOL KuaiLe", sans-serif;
+  --ease: cubic-bezier(.16, 1, .3, 1);
+
+  /* 视口自适应字号 / 间距（全部用 clamp） */
+  --title-size: clamp(2rem, 6.5vw, 5rem);
+  --h2-size: clamp(1.4rem, 4.6vw, 3rem);
+  --body-size: clamp(0.95rem, 2.3vw, 1.5rem);
+  --slide-padding: clamp(1rem, 4vw, 4rem);
+  --content-gap: clamp(0.6rem, 2vw, 1.6rem);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+/* ===========================================
+   视口锁定（来自 frontend-slides viewport-base.css，
+   改为横向翻页 deck）
+   =========================================== */
+html, body { height: 100%; overflow: hidden; }
+body {
+  font-family: var(--font-title);
+  background: radial-gradient(ellipse at 50% 38%, #131a40 0%, #070920 55%, #03040f 100%);
+  color: #fff; -webkit-font-smoothing: antialiased;
+}
+
+/* deck：所有 slide 横向排开，通过 translateX 翻页 */
+#deck {
+  display: flex; height: 100vh; height: 100dvh;
+  transition: transform .65s var(--ease);
+  will-change: transform;
+}
+.slide {
+  flex: 0 0 100vw; width: 100vw; height: 100vh; height: 100dvh;
+  overflow: hidden; position: relative;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  padding: var(--slide-padding);
+  text-align: center;
+}
+
+/* ===== 星空背景（固定在所有 slide 之下） ===== */
+.stars { position: fixed; inset: 0; overflow: hidden; z-index: 0; pointer-events: none; }
+.star { position: absolute; background: #fff; border-radius: 50%;
+  animation: twinkle 3s infinite ease-in-out; }
+@keyframes twinkle { 0%,100%{opacity:.2} 50%{opacity:1} }
+.slide > * { position: relative; z-index: 1; }
+
+/* ===== 入场动画：当前页的 .reveal 依次浮现 ===== */
+.reveal { opacity: 0; transform: translateY(28px);
+  transition: opacity .6s var(--ease), transform .6s var(--ease); }
+.slide.current .reveal { opacity: 1; transform: translateY(0); }
+.slide.current .reveal:nth-child(1){ transition-delay:.08s }
+.slide.current .reveal:nth-child(2){ transition-delay:.20s }
+.slide.current .reveal:nth-child(3){ transition-delay:.32s }
+.slide.current .reveal:nth-child(4){ transition-delay:.44s }
+.slide.current .reveal:nth-child(5){ transition-delay:.56s }
+
+/* ===== 文字样式 ===== */
+.big-title {
+  font-size: var(--title-size); font-weight: 400; letter-spacing: .06em; line-height: 1.1;
+  background: linear-gradient(180deg, var(--gold-1), var(--gold-2));
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.h2 { font-size: var(--h2-size); line-height: 1.2; }
+.sub { font-size: var(--body-size); color: var(--ink-soft); line-height: 1.5;
+  max-width: min(86vw, 880px); }
+.pinyin { font-family: var(--font-pinyin); font-weight: 700; letter-spacing: .04em;
+  color: var(--ink-soft); font-size: clamp(.9rem, 2vw, 1.3rem); }
+.gold { color: #ffd166; }
+
+/* ===== 知识卡（emoji + 一句话） ===== */
+.facts { display: flex; flex-direction: column; gap: clamp(.4rem, 1.4vh, 1rem);
+  width: min(86vw, 620px); }
+.fact {
+  display: flex; align-items: center; gap: clamp(.6rem, 1.6vw, 1.1rem);
+  background: rgba(255,255,255,.08); border: 1.5px solid rgba(255,255,255,.14);
+  border-radius: 999px; padding: clamp(.5rem,1.4vh,.9rem) clamp(.9rem,2.4vw,1.5rem);
+  font-size: var(--body-size); text-align: left;
+  backdrop-filter: blur(4px);
+}
+.fact .emo { font-size: clamp(1.4rem, 4vw, 2.2rem); line-height: 1; flex: 0 0 auto; }
+
+/* ===== 星球画法（沿用交互版） ===== */
+.ball { border-radius: 50%; position: relative; }
+.p-sun { background: radial-gradient(circle at 38% 33%, #fff3b0, #ff9b29 58%, #ff6a00);
+  box-shadow: 0 0 6vh 1.5vh rgba(255,150,40,.5); }
+.p-mercury { background: radial-gradient(circle at 36% 32%, #ebe6da, #9a8d7c 60%, #5f5447); }
+.p-venus { background: radial-gradient(circle at 36% 32%, #fff3cf, #e8b95e 58%, #b3842f); }
+.p-earth { background: radial-gradient(circle at 35% 30%, #cfe9ff, #2f7fd6 56%, #173f6b);
+  box-shadow: 0 0 4vh .6vh rgba(80,150,255,.3); }
+.p-mars { background: radial-gradient(circle at 36% 32%, #ffc69e, #d8542a 58%, #7c2a14); }
+.p-jupiter { background:
+    radial-gradient(circle at 35% 28%, rgba(255,255,255,.45), rgba(40,20,5,0) 46%, rgba(40,20,5,.45) 84%),
+    repeating-linear-gradient(7deg, #e7cfa8 0 8%, #c89766 8% 14%, #ddbd95 14% 22%, #bb8b60 22% 28%); }
+.p-saturn { background: radial-gradient(circle at 37% 31%, #fbeec6, #d8b86a 58%, #a07f38); }
+.p-uranus { background: radial-gradient(circle at 36% 32%, #dffaf5, #84d6da 56%, #468f9e); }
+.p-neptune { background: radial-gradient(circle at 36% 31%, #cfe0ff, #3a6fd8 56%, #1c357f); }
+.p-pluto { background: radial-gradient(circle at 36% 33%, #efe6d2, #b3a386 58%, #756753); }
+.p-moon { background: radial-gradient(circle at 36% 32%, #f4f3ee, #c9c7c0 58%, #6f6d66); }
+
+.land { position: absolute; background: #4caf6d; border-radius: 48% 52% 56% 44%; opacity: .92; }
+.mars-land { background: rgba(90,30,15,.55); border-radius: 50%; }
+.red-spot { position: absolute; width: 26%; height: 17%; left: 22%; top: 58%;
+  background: radial-gradient(circle, #e8674a, #a83418); border-radius: 50%; }
+.pluto-heart-mini { position: absolute; left: 48%; top: 52%; width: 48%; height: 42%;
+  transform: translate(-50%,-50%) rotate(-5deg); opacity: .9; z-index: 3; }
+.saturn-wrap { position: relative; display: flex; align-items: center; justify-content: center; }
+.saturn-ring { position: absolute; left: 50%; top: 50%; width: 178%; aspect-ratio: 1 / 1;
+  border-radius: 50%; border: .085em solid rgba(240,224,176,.6);
+  transform: translate(-50%,-50%) rotateX(74deg) rotate(-13deg); }
+.saturn-ring.outer { width: 205%; border-width: .045em; border-color: rgba(240,224,176,.32); }
+
+/* 详情大星球漂浮 */
+.stage { display: flex; align-items: center; justify-content: center;
+  animation: float 5.5s ease-in-out infinite; }
+@keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-14px)} }
+
+/* ===== 纯视觉页：氛围背景图铺满 + 星球居中漂浮 ===== */
+.bg { position: absolute; inset: 0; z-index: 0;
+  background-position: center; background-size: cover; background-repeat: no-repeat; }
+.hero { position: relative; z-index: 1; display: flex; align-items: center; justify-content: center; }
+.hero > div, .hero svg { width: 100%; height: 100%; }
+.moon-hero { filter: drop-shadow(0 0 24px rgba(180,200,255,.4)); }
+
+/* 叙事场景页：整图铺满 + 缓慢推近，像在宇宙里穿行 */
+.scene-zoom { animation: sceneZoom 20s ease-in-out infinite alternate; transform-origin: center; }
+@keyframes sceneZoom { from { transform: scale(1); } to { transform: scale(1.14); } }
+
+/* 站在月面的宇航员：脚踩地面、月球低重力轻轻起伏 */
+.astronaut { position: absolute; z-index: 1; left: 50%; bottom: clamp(3vh, 7vh, 11vh);
+  height: min(66vh, 58vw); transform: translateX(-50%);
+  animation: moonBob 4.8s ease-in-out infinite; }
+.astronaut svg { height: 100%; width: auto; display: block;
+  filter: drop-shadow(0 14px 16px rgba(0,0,0,.55)); }
+@keyframes moonBob { 0%,100% { transform: translateX(-50%) translateY(0); }
+  50% { transform: translateX(-50%) translateY(-12px); } }
+
+/* ===========================================
+   封面
+   =========================================== */
+.cover-sun { font-size: clamp(3rem, 12vw, 8rem); line-height: 1;
+  filter: drop-shadow(0 0 30px rgba(255,160,50,.6)); animation: float 5.5s ease-in-out infinite; }
+.editable { border-bottom: 2px dashed rgba(255,255,255,.35); padding: 0 .25em;
+  outline: none; cursor: text; min-width: 1.4em; display: inline-block; }
+.editable:focus { border-bottom-color: var(--gold-1); background: rgba(255,255,255,.06); }
+.edit-hint { font-size: clamp(.75rem, 1.6vw, 1rem); color: rgba(255,255,255,.4); }
+
+/* ===========================================
+   渺小页：层层嵌套的圈
+   =========================================== */
+.nest { position: relative; width: min(70vmin, 460px); aspect-ratio: 1; margin: 0 auto; }
+.ring-zone { position: absolute; inset: 0; border-radius: 50%;
+  border: 1.5px dashed rgba(255,255,255,.2); display: flex;
+  align-items: flex-start; justify-content: center; }
+.ring-label { position: absolute; top: -.2em; font-size: clamp(.7rem,1.8vw,1.05rem);
+  background: rgba(7,9,32,.85); padding: .1em .6em; border-radius: 999px; color: var(--ink-soft); }
+.nest .center-earth { position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%);
+  font-size: clamp(1.6rem, 6vw, 3rem); }
+
+/* ===========================================
+   太阳系全景（CSS 椭圆轨道公转）
+   =========================================== */
+.panorama { position: relative; width: min(92vw, 78vh); aspect-ratio: 1; margin: 0 auto; }
+.orbit-field { position: absolute; inset: 0; }
+.orbit-ring { position: absolute; left: 50%; top: 50%;
+  transform: translate(-50%,-50%); border: 1.4px dashed rgba(255,255,255,.13); border-radius: 50%; }
+.orb { position: absolute; left: 50%; top: 50%; width: 0; height: 0;
+  transform-origin: 0 0; animation: orbit linear infinite; }
+@keyframes orbit { from{transform:rotate(0)} to{transform:rotate(360deg)} }
+.orb-planet { position: absolute; transform: translate(var(--r), -50%); }
+.pano-sun { position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%);
+  z-index: 5; animation: float 6s ease-in-out infinite; }
+
+/* ===== 按顺序认一认 ===== */
+.order-row { display: flex; align-items: flex-end; justify-content: center;
+  gap: clamp(.4rem, 1.6vw, 1.4rem); flex-wrap: wrap; width: min(96vw, 1100px); }
+.order-item { display: flex; flex-direction: column; align-items: center; gap: .3em; }
+.order-item .nm { font-size: clamp(.7rem, 1.8vw, 1.1rem); }
+.order-item.is-earth .nm { color: #6fb7ff; font-weight: 400; }
+.order-item.is-earth { position: relative; }
+.order-item.is-earth::after {
+  content: "我们在这里"; position: absolute; top: -2.1em; left: 50%; transform: translateX(-50%);
+  white-space: nowrap; font-size: clamp(.65rem,1.6vw,1rem); color: #fff;
+  background: #2f7fd6; padding: .15em .7em; border-radius: 999px; }
+.order-item.is-earth .planet-slot { filter: drop-shadow(0 0 14px rgba(80,150,255,.8)); }
+
+/* ===== 地球·我们的家：地球 + 月球绕转 ===== */
+.earth-scene { position: relative; width: min(60vmin, 380px); aspect-ratio: 1; }
+.earth-core { position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%); }
+.moon-orbit { position: absolute; left: 50%; top: 50%; width: 0; height: 0;
+  transform-origin: 0 0; animation: orbit 14s linear infinite; }
+.moon-orbit .moon-slot { position: absolute; transform: translate(min(28vmin,180px), -50%); }
+.moon-path { position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%);
+  width: min(56vmin, 360px); aspect-ratio: 1; border-radius: 50%;
+  border: 1.4px dashed rgba(255,255,255,.16); }
+
+/* 地球家页两栏布局 */
+.two-col { display: flex; align-items: center; justify-content: center;
+  gap: clamp(1rem, 4vw, 3rem); flex-wrap: wrap; }
+
+/* ===========================================
+   导航 UI
+   =========================================== */
+.progress { position: fixed; top: 0; left: 0; height: 4px; z-index: 50;
+  background: linear-gradient(90deg, var(--gold-1), var(--gold-2));
+  width: 0; transition: width .4s var(--ease); }
+.nav-dots { position: fixed; bottom: clamp(.8rem, 2.5vh, 1.6rem); left: 50%;
+  transform: translateX(-50%); display: flex; gap: 10px; z-index: 50; }
+.nav-dots button { width: 11px; height: 11px; border-radius: 50%; border: none; cursor: pointer;
+  background: rgba(255,255,255,.28); transition: transform .2s, background .2s; padding: 0; }
+.nav-dots button.active { background: var(--gold-1); transform: scale(1.35); }
+.arrow { position: fixed; top: 50%; transform: translateY(-50%); z-index: 50;
+  width: clamp(44px, 7vh, 60px); height: clamp(44px, 7vh, 60px); border-radius: 50%;
+  background: rgba(255,255,255,.14); color: #fff; border: none; cursor: pointer;
+  font-size: clamp(22px, 3.4vw, 32px); line-height: 1; transition: background .15s, transform .12s; }
+.arrow:hover { background: rgba(255,255,255,.26); }
+.arrow:active { transform: translateY(-50%) scale(.9); }
+.arrow.prev { left: clamp(.6rem, 2vw, 1.6rem); }
+.arrow.next { right: clamp(.6rem, 2vw, 1.6rem); }
+.arrow[disabled] { opacity: 0; pointer-events: none; }
+.kbd-hint { position: fixed; bottom: clamp(.8rem,2.5vh,1.6rem); right: clamp(1rem,3vw,2rem);
+  font-size: clamp(.65rem,1.4vw,.9rem); color: rgba(255,255,255,.4); z-index: 50; }
+
+/* 矮屏时隐藏次要元素 */
+@media (max-height: 600px) {
+  .nav-dots, .kbd-hint, .edit-hint { display: none; }
+}
+@media (max-width: 600px) {
+  .arrow { display: none; }
+}
+
+/* 尊重「减少动态效果」偏好 */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
+  #deck { transition-duration: .2s; }
+}
+</style>
+</head>
+<body>
+
+<div class="stars" id="stars"></div>
+<div class="progress" id="progress"></div>
+
+<main id="deck"></main>
+
+<button class="arrow prev" id="prev" aria-label="上一页">←</button>
+<button class="arrow next" id="next" aria-label="下一页">→</button>
+<nav class="nav-dots" id="navDots"></nav>
+
+<script>
+/* ============================================================
+   一、数据：10 颗天体 + 月球（沿用交互版的小知识）
+   ============================================================ */
+const BODIES = {
+  sun:     { name:'太阳', pinyin:'tài yáng', cls:'p-sun', color:'#ffb347', sizeFrac:0.125,
+    facts:[['🔥','会发光发热，暖暖的'],['⭐','太阳系里它最大最大'],['🙈','不可以用眼睛直接看它']] },
+  mercury: { name:'水星', pinyin:'shuǐ xīng', cls:'p-mercury', color:'#c9bda8', sizeFrac:0.030,
+    facts:[['📍','离太阳最近的星球'],['🤏','八大行星里它最小'],['🌡️','白天好热，晚上好冷']] },
+  venus:   { name:'金星', pinyin:'jīn xīng', cls:'p-venus', color:'#f0c46a', sizeFrac:0.045,
+    facts:[['✨','天上最亮的那颗星星'],['🥵','它是最热最热的星球'],['☁️','身上裹着厚厚的云']] },
+  earth:   { name:'地球', pinyin:'dì qiú', cls:'p-earth', color:'#6fb7ff', sizeFrac:0.049,
+    feature:'<div class="land" style="width:34%;height:28%;left:14%;top:20%"></div>'+
+            '<div class="land" style="width:40%;height:36%;left:48%;top:46%"></div>'+
+            '<div class="land" style="width:22%;height:22%;left:22%;top:64%"></div>',
+    facts:[['🏠','这是我们大家的家'],['🌊','有蓝色的海和白白的云'],['🧒','住着小朋友和小动物']] },
+  mars:    { name:'火星', pinyin:'huǒ xīng', cls:'p-mars', color:'#ff7a4d', sizeFrac:0.039,
+    feature:'<div class="land mars-land" style="width:30%;height:30%;left:18%;top:22%"></div>'+
+            '<div class="land mars-land" style="width:24%;height:24%;left:56%;top:54%"></div>',
+    facts:[['🔴','红红的，像个红苹果'],['🤏','它比地球小一点'],['🚀','人类很想去那里探险']] },
+  jupiter: { name:'木星', pinyin:'mù xīng', cls:'p-jupiter', color:'#e6b98a', sizeFrac:0.085,
+    feature:'<div class="red-spot"></div>',
+    facts:[['🪐','八大行星里它最大'],['🌀','身上有漂亮的条纹'],['🔴','有一个大红斑大风暴']] },
+  saturn:  { name:'土星', pinyin:'tǔ xīng', cls:'p-saturn', color:'#f0d68a', sizeFrac:0.078,
+    facts:[['💍','有一个超大的光环'],['🧊','光环是冰块和小石头'],['🛁','它很轻，能浮在水上']] },
+  uranus:  { name:'天王星', pinyin:'tiān wáng xīng', cls:'p-uranus', color:'#8fe0e0', sizeFrac:0.057,
+    facts:[['🩵','淡淡的蓝绿色'],['🔄','它是躺着打滚转的'],['🥶','非常非常冷']] },
+  neptune: { name:'海王星', pinyin:'hǎi wáng xīng', cls:'p-neptune', color:'#7f9bff', sizeFrac:0.055,
+    facts:[['🔵','漂亮的深蓝色'],['📍','离太阳最远的行星'],['💨','上面的风超级大']] },
+  pluto:   { name:'冥王星', pinyin:'míng wáng xīng', cls:'p-pluto', color:'#d8c8a8', sizeFrac:0.028,
+    facts:[['🤏','它很小，住在很远很远的地方'],['❤️','它身上有一个爱心图案'],['📚','它是「矮行星」，不在八大行星里哦']] },
+  moon:    { name:'月球', pinyin:'yuè qiú', cls:'p-moon', color:'#cfcdc6', sizeFrac:0.020,
+    facts:[['🌙','它是地球的好朋友——月亮'],['🛰️','绕着地球转，是地球的卫星'],['👣','人类在上面踩过脚印']] },
+};
+/* 八大行星按离太阳由近到远排列 */
+const PLANET_ORDER = ['mercury','venus','earth','mars','jupiter','saturn','uranus','neptune'];
+
+/* ============================================================
+   二、星空 + 小星球画法（沿用交互版）
+   ============================================================ */
+const sky = document.getElementById('stars');
+for (let i = 0; i < 120; i++) {
+  const s = document.createElement('div');
+  s.className = 'star';
+  const sz = Math.random() * 2.4 + 1;
+  s.style.width = s.style.height = sz + 'px';
+  s.style.left = Math.random() * 100 + '%';
+  s.style.top = Math.random() * 100 + '%';
+  s.style.animationDelay = Math.random() * 3 + 's';
+  sky.appendChild(s);
+}
+
+// 小星球（静态画法，用于全景与排序页）
+function ballHTML(key, px) {
+  const b = BODIES[key];
+  if (key === 'saturn') {
+    return '<div class="saturn-wrap" style="width:'+px+'px;height:'+px+'px;font-size:'+px+'px">'+
+      '<div class="saturn-ring outer"></div><div class="saturn-ring"></div>'+
+      '<div class="ball p-saturn" style="width:64%;height:64%"></div></div>';
+  }
+  return '<div class="ball '+b.cls+'" style="width:'+px+'px;height:'+px+'px;font-size:'+px+'px">'+
+    (b.feature || '') + '</div>';
+}
+
+/* ============================================================
+   三、详情大星球 SVG（带自转微动画，沿用交互版）
+   ============================================================ */
+function earthSVG(px) {
+  const land =
+    '<g filter="url(#eLandLift)" stroke="#15704b" stroke-width="1.4" stroke-linejoin="round">' +
+      '<path fill="url(#eLandGrad)" d="M31 55C43 42 60 45 70 58C80 56 88 63 83 73C78 82 70 92 58 90C48 88 46 79 37 78C27 77 23 65 31 55Z"/>' +
+      '<path fill="url(#eLandGrad)" d="M71 96C84 99 87 111 82 124C78 135 81 146 70 158C60 145 56 132 61 119C65 109 58 100 71 96Z"/>' +
+      '<path fill="#86d36f" d="M75 34C88 30 99 37 94 48C83 52 73 47 75 34Z"/>' +
+      '<path fill="url(#eLandGrad)" d="M108 60C119 51 132 54 137 64C128 67 119 73 113 82C129 87 139 100 135 118C131 137 117 149 105 140C95 126 99 105 105 92C99 81 96 68 108 60Z"/>' +
+      '<path fill="url(#eLandGrad)" d="M135 55C153 45 177 51 184 67C176 78 162 73 153 82C144 93 132 88 128 75C125 64 129 59 135 55Z"/>' +
+      '<path fill="url(#eLandGrad)" d="M148 136C160 130 174 136 177 148C168 158 151 158 143 148C139 143 142 139 148 136Z"/>' +
+      '<path fill="#74c965" d="M140 101C147 98 154 103 153 111C146 116 138 111 140 101Z"/>' +
+      '<path fill="#74c965" d="M167 92C173 91 178 96 176 102C169 104 164 99 167 92Z"/>' +
+    '</g>' +
+    '<g fill="#b7df70" opacity=".38">' +
+      '<path d="M42 57C52 51 63 54 68 62C58 63 49 67 39 72C34 67 35 61 42 57Z"/>' +
+      '<path d="M113 67C121 61 130 63 132 70C123 72 117 77 112 84C107 78 107 71 113 67Z"/>' +
+      '<path d="M111 101C122 105 128 114 126 126C119 135 110 137 104 130C108 120 109 110 111 101Z"/>' +
+    '</g>';
+  const clouds =
+    '<g fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round">' +
+      '<path d="M-14 67C19 54 48 58 74 66C103 76 129 78 163 63C183 55 202 57 220 65" stroke-width="9" opacity=".66"/>' +
+      '<path d="M18 112C49 101 75 109 99 116C124 124 150 123 181 110C195 105 209 106 222 113" stroke-width="10" opacity=".58"/>' +
+      '<path d="M-8 145C20 135 45 137 68 146C93 156 117 158 146 145C162 138 179 138 196 146" stroke-width="8" opacity=".5"/>' +
+      '<path d="M42 42C57 37 73 39 87 47" stroke-width="7" opacity=".72"/>' +
+      '<path d="M126 151C141 146 158 148 174 156" stroke-width="7" opacity=".62"/>' +
+    '</g>';
+  return '<svg width="'+px+'" height="'+px+'" viewBox="0 0 200 200">' +
+    '<defs>' +
+      '<clipPath id="eClip"><circle cx="100" cy="100" r="92"/></clipPath>' +
+      '<radialGradient id="eOcean" cx="36%" cy="30%" r="82%">' +
+        '<stop offset="0%" stop-color="#9ee1ff"/><stop offset="46%" stop-color="#1f8ee8"/>' +
+        '<stop offset="78%" stop-color="#1762b2"/><stop offset="100%" stop-color="#082b64"/>' +
+      '</radialGradient>' +
+      '<radialGradient id="eLandGrad" x1="0" x2="0" y1="0" y2="1">' +
+        '<stop offset="0%" stop-color="#8bd86c"/><stop offset="58%" stop-color="#3fb26b"/>' +
+        '<stop offset="100%" stop-color="#23865a"/>' +
+      '</radialGradient>' +
+      '<radialGradient id="eShade" cx="40%" cy="35%" r="74%">' +
+        '<stop offset="0%" stop-color="#ffffff" stop-opacity=".5"/>' +
+        '<stop offset="34%" stop-color="#ffffff" stop-opacity="0"/>' +
+        '<stop offset="72%" stop-color="#001022" stop-opacity="0"/>' +
+        '<stop offset="100%" stop-color="#001022" stop-opacity=".68"/>' +
+      '</radialGradient>' +
+      '<radialGradient id="eAtmo" cx="50%" cy="50%" r="50%">' +
+        '<stop offset="66%" stop-color="#7cc8ff" stop-opacity="0"/>' +
+        '<stop offset="84%" stop-color="#7cc8ff" stop-opacity="0.55"/>' +
+        '<stop offset="100%" stop-color="#7cc8ff" stop-opacity="0"/>' +
+      '</radialGradient>' +
+      '<filter id="eLandLift" x="-8%" y="-8%" width="116%" height="116%">' +
+        '<feDropShadow dx="0" dy="1.1" stdDeviation=".7" flood-color="#06335f" flood-opacity=".32"/></filter>' +
+      '<filter id="eCloudSoft" x="-12%" y="-12%" width="124%" height="124%">' +
+        '<feGaussianBlur stdDeviation=".65"/></filter>' +
+    '</defs>' +
+    '<circle cx="100" cy="100" r="99" fill="url(#eAtmo)"/>' +
+    '<g clip-path="url(#eClip)">' +
+      '<circle cx="100" cy="100" r="92" fill="url(#eOcean)"/>' +
+      '<g opacity=".24" fill="none" stroke="#9be8ff" stroke-width="1.5">' +
+        '<path d="M20 86C50 78 75 82 100 91C126 100 151 101 182 89"/>' +
+        '<path d="M8 130C42 121 73 125 101 136C128 146 157 147 190 136"/>' +
+      '</g>' +
+      '<g><animateTransform attributeName="transform" type="translate" from="0 0" to="-200 0" dur="34s" repeatCount="indefinite"/>' +
+        land + '<g transform="translate(200,0)">' + land + '</g></g>' +
+      '<g filter="url(#eCloudSoft)"><animateTransform attributeName="transform" type="translate" from="0 0" to="-200 0" dur="48s" repeatCount="indefinite"/>' +
+        clouds + '<g transform="translate(200,0)">' + clouds + '</g></g>' +
+      '<circle cx="100" cy="100" r="92" fill="url(#eShade)"/>' +
+    '</g></svg>';
+}
+function pStrip(feat, dur) {
+  return '<g><animateTransform attributeName="transform" type="translate" from="0 0" to="-200 0" dur="' + dur + 's" repeatCount="indefinite"/>' +
+    feat + '<g transform="translate(200,0)">' + feat + '</g></g>';
+}
+function ells(list, fill, op) {
+  return '<g fill="' + fill + '" opacity="' + op + '">' + list.map(function (e) {
+    return '<ellipse cx="' + e[0] + '" cy="' + e[1] + '" rx="' + e[2] + '" ry="' + e[3] + '"/>';
+  }).join('') + '</g>';
+}
+function craters(list) {
+  return list.map(function (c) {
+    return '<circle cx="' + c[0] + '" cy="' + c[1] + '" r="' + c[2] + '" fill="#6a5e4e"/>' +
+      '<circle cx="' + (c[0] - c[2] * 0.24) + '" cy="' + (c[1] - c[2] * 0.24) + '" r="' + (c[2] * 0.62) + '" fill="#473d31" opacity=".5"/>' +
+      '<circle cx="' + c[0] + '" cy="' + c[1] + '" r="' + c[2] + '" fill="none" stroke="#e0d5be" stroke-width="1.1" opacity=".5"/>';
+  }).join('');
+}
+function bands(list) {
+  return list.map(function (b) {
+    return '<rect x="-6" y="' + b[0] + '" width="212" height="' + b[1] + '" fill="' + b[2] + '"/>';
+  }).join('');
+}
+function planetSVG(px, c, id) {
+  const r = c.r || 92;
+  const auraR = c.auraR || (r + 7);
+  const atmo = c.atmo
+    ? '<radialGradient id="' + id + 'a" cx="50%" cy="50%" r="50%">' +
+        '<stop offset="66%" stop-color="' + c.atmo + '" stop-opacity="0"/>' +
+        '<stop offset="84%" stop-color="' + c.atmo + '" stop-opacity=".5"/>' +
+        '<stop offset="100%" stop-color="' + c.atmo + '" stop-opacity="0"/></radialGradient>'
+    : '';
+  return '<svg width="' + px + '" height="' + px + '" viewBox="' + (c.viewBox || '0 0 200 200') + '">' +
+    '<defs>' +
+      '<clipPath id="' + id + 'c"><circle cx="100" cy="100" r="' + r + '"/></clipPath>' +
+      '<radialGradient id="' + id + 'b" cx="36%" cy="30%" r="86%">' + c.base + '</radialGradient>' +
+      '<radialGradient id="' + id + 's" cx="40%" cy="35%" r="74%">' +
+        '<stop offset="0%" stop-color="#ffffff" stop-opacity=".4"/>' +
+        '<stop offset="34%" stop-color="#ffffff" stop-opacity="0"/>' +
+        '<stop offset="72%" stop-color="#001022" stop-opacity="0"/>' +
+        '<stop offset="100%" stop-color="#001022" stop-opacity=".66"/>' +
+      '</radialGradient>' + atmo + (c.defs || '') +
+    '</defs>' +
+    (c.atmo ? '<circle cx="100" cy="100" r="' + auraR + '" fill="url(#' + id + 'a)"/>' : '') +
+    (c.ringBack || c.ring || '') +
+    '<g clip-path="url(#' + id + 'c)">' +
+      '<circle cx="100" cy="100" r="' + r + '" fill="url(#' + id + 'b)"/>' +
+      (c.back || '') + pStrip(c.feat || '', c.dur || 42) + (c.front || '') +
+      '<circle cx="100" cy="100" r="' + r + '" fill="url(#' + id + 's)"/>' +
+    '</g>' + (c.ringFront || '') + '</svg>';
+}
+function sunSVG(px) {
+  let rays = '';
+  for (let i = 0; i < 24; i++) {
+    const lng = i % 2 === 0;
+    const tip = lng ? -18 : -7;
+    const hw = lng ? 4.4 : 3;
+    rays += '<polygon points="' + (100 - hw) + ',16 ' + (100 + hw) + ',16 100,' + tip +
+      '" fill="#ffb026" opacity="' + (lng ? '.92' : '.66') + '" transform="rotate(' + (i * 15) + ' 100 100)"/>';
+  }
+  const gran =
+    ells([[34,50,20,14],[120,40,24,15],[70,112,26,17],[162,92,20,14],[100,162,24,15],[42,150,18,12]], '#ffe7a0', '.4') +
+    ells([[80,64,16,11],[150,140,18,12],[30,104,14,10],[122,118,15,11]], '#ef8a1f', '.34') +
+    ells([[112,86,11,8],[56,134,9,6]], '#bb540f', '.5');
+  return '<svg width="' + px + '" height="' + px + '" viewBox="0 0 200 200">' +
+    '<defs>' +
+      '<clipPath id="sC"><circle cx="100" cy="100" r="86"/></clipPath>' +
+      '<radialGradient id="sB" cx="42%" cy="40%" r="72%">' +
+        '<stop offset="0%" stop-color="#fff7cf"/><stop offset="46%" stop-color="#ffd24a"/>' +
+        '<stop offset="80%" stop-color="#ff9b22"/><stop offset="100%" stop-color="#f06e05"/>' +
+      '</radialGradient>' +
+      '<radialGradient id="sG" cx="50%" cy="50%" r="50%">' +
+        '<stop offset="52%" stop-color="#ff9b2e" stop-opacity="0"/>' +
+        '<stop offset="68%" stop-color="#ff9b2e" stop-opacity=".55"/>' +
+        '<stop offset="100%" stop-color="#ff9b2e" stop-opacity="0"/>' +
+      '</radialGradient>' +
+    '</defs>' +
+    '<circle cx="100" cy="100" r="100" fill="url(#sG)"/>' +
+    '<g><animateTransform attributeName="transform" type="rotate" from="0 100 100" to="360 100 100" dur="120s" repeatCount="indefinite"/>' + rays + '</g>' +
+    '<g clip-path="url(#sC)"><circle cx="100" cy="100" r="86" fill="url(#sB)"/>' + pStrip(gran, 38) + '</g>' +
+    '<circle cx="100" cy="100" r="86" fill="none" stroke="#ffe79a" stroke-width="2" opacity=".7"/></svg>';
+}
+const PLANET_SVG = {
+  mercury: { base:'<stop offset="0%" stop-color="#e6dfce"/><stop offset="42%" stop-color="#a89c87"/><stop offset="78%" stop-color="#6f6353"/><stop offset="100%" stop-color="#41382d"/>',
+    dur:48, feat: craters([[26,42,11],[58,28,7],[92,54,14],[140,36,9],[172,62,12],[40,92,9],[80,106,16],[120,96,10],[158,120,13],[34,150,12],[74,160,8],[112,150,15],[160,168,9],[186,128,7]]) },
+  venus: { base:'<stop offset="0%" stop-color="#fff8de"/><stop offset="42%" stop-color="#efc977"/><stop offset="76%" stop-color="#ca9844"/><stop offset="100%" stop-color="#7f5b25"/>',
+    atmo:'#f7d99a', dur:60,
+    defs:'<filter id="venusSoft" x="-18%" y="-18%" width="136%" height="136%"><feGaussianBlur stdDeviation="2.2"/></filter>',
+    feat:'<g filter="url(#venusSoft)">' +
+      '<path fill="#fff7e1" opacity=".52" d="M-18 47C18 28 50 40 86 35C126 29 158 20 218 34L218 64C166 55 130 68 88 62C45 56 18 69 -18 82Z"/>' +
+      '<path fill="#ffe4a5" opacity=".42" d="M-14 92C29 75 67 89 105 82C146 74 178 84 216 72L216 105C174 112 141 101 103 112C61 124 24 111 -14 132Z"/>' +
+      '<path fill="#f5b75e" opacity=".32" d="M-18 144C28 130 65 142 104 136C145 129 178 142 219 131L219 164C170 176 137 162 96 169C57 176 19 164 -18 181Z"/>' +
+      '<path fill="#fff1c8" opacity=".36" d="M20 24C56 15 91 24 126 31C103 40 66 38 31 34Z"/>' +
+      '<ellipse cx="143" cy="82" rx="38" ry="17" fill="#fff8da" opacity=".22"/>' +
+      '<ellipse cx="55" cy="130" rx="42" ry="18" fill="#d58b38" opacity=".16"/></g>' +
+      '<g fill="none" stroke-linecap="round" stroke-linejoin="round">' +
+      '<path d="M-8 62C34 51 73 62 111 56C148 51 179 55 211 48" stroke="#fffbe8" stroke-width="6" opacity=".56"/>' +
+      '<path d="M0 116C42 105 76 119 116 110C151 102 182 110 207 104" stroke="#fff2c8" stroke-width="7" opacity=".42"/>' +
+      '<path d="M16 154C51 147 79 156 115 151C149 146 175 151 202 145" stroke="#d28e3a" stroke-width="8" opacity=".24"/></g>',
+    front:'<circle cx="100" cy="100" r="92" fill="#fff4d2" opacity=".1"/><ellipse cx="86" cy="68" rx="54" ry="28" fill="#fff9e8" opacity=".12"/>' },
+  mars: { base:'<stop offset="0%" stop-color="#ffc89c"/><stop offset="44%" stop-color="#d75f2d"/><stop offset="80%" stop-color="#993717"/><stop offset="100%" stop-color="#531d0c"/>',
+    atmo:'#e0794d', dur:46,
+    feat: ells([[40,66,22,15],[96,100,28,18],[150,76,18,14],[70,142,20,16],[142,150,22,13],[182,118,14,11]], '#7a2c15', '.5') +
+      '<path d="M24 116C56 100 92 111 123 99C150 88 170 91 195 82" fill="none" stroke="#5d1e0e" stroke-width="9" stroke-linecap="round" opacity=".48"/>' +
+      '<path d="M34 119C66 107 95 118 125 107C151 98 170 99 188 92" fill="none" stroke="#ff9d6d" stroke-width="3" stroke-linecap="round" opacity=".24"/>',
+    front:'<ellipse cx="100" cy="12" rx="36" ry="13" fill="#f1ebe0" opacity=".9"/><ellipse cx="100" cy="188" rx="40" ry="14" fill="#f1ebe0" opacity=".88"/>' },
+  jupiter: { r:94, auraR:104, base:'<stop offset="0%" stop-color="#f2e3c2"/><stop offset="50%" stop-color="#cda775"/><stop offset="82%" stop-color="#9c7848"/><stop offset="100%" stop-color="#654b2c"/>',
+    atmo:'#e6c98c', dur:30,
+    back: bands([[0,18,'#f3e7cb'],[18,16,'#b9824f'],[34,22,'#ead1a6'],[56,16,'#8e5f34'],[72,22,'#f2e6ca'],[94,18,'#c48d55'],[112,24,'#e8d5ad'],[136,16,'#9b673a'],[152,20,'#f1e4c4'],[172,18,'#c49560'],[190,18,'#7b512d']]),
+    feat:'<g fill="none" stroke-linecap="round" opacity=".34">' +
+      '<path d="M-12 43C35 35 71 48 117 40C153 34 184 39 215 35" stroke="#fff2d4" stroke-width="5"/>' +
+      '<path d="M-10 84C34 78 69 86 113 80C156 74 181 83 213 77" stroke="#6c4325" stroke-width="5"/>' +
+      '<path d="M-9 143C38 134 80 146 122 137C162 129 190 139 215 132" stroke="#fff0cf" stroke-width="5"/></g>' +
+      '<ellipse cx="136" cy="122" rx="29" ry="17" fill="#b9472f"/>' +
+      '<ellipse cx="136" cy="122" rx="20" ry="11" fill="#e37a55" opacity=".82"/>' +
+      '<ellipse cx="128" cy="118" rx="9" ry="5" fill="#f6c4a7" opacity=".62"/>' +
+      '<g opacity=".48"><ellipse cx="58" cy="34" rx="20" ry="6" fill="#fff3d6"/>' +
+      '<ellipse cx="38" cy="66" rx="18" ry="5" fill="#7a4b2a"/>' +
+      '<ellipse cx="160" cy="88" rx="20" ry="6" fill="#fbeccb"/>' +
+      '<ellipse cx="92" cy="154" rx="22" ry="6" fill="#8f5a32"/>' +
+      '<ellipse cx="168" cy="170" rx="17" ry="5" fill="#f3e2bb"/></g>' },
+  saturn: { r:75, viewBox:'-40 -20 280 240', base:'<stop offset="0%" stop-color="#fbeec6"/><stop offset="50%" stop-color="#ddc081"/><stop offset="82%" stop-color="#b2944f"/><stop offset="100%" stop-color="#735c30"/>',
+    atmo:'#e6d49a', dur:36,
+    defs:'<linearGradient id="saturnRingLight" x1="0" x2="1" y1="0" y2="0">' +
+        '<stop offset="0%" stop-color="#a77636"/><stop offset="24%" stop-color="#f9ecc4"/>' +
+        '<stop offset="52%" stop-color="#d7b56f"/><stop offset="78%" stop-color="#fff3cf"/>' +
+        '<stop offset="100%" stop-color="#9a6a32"/></linearGradient>' +
+      '<filter id="saturnRingShadow" x="-10%" y="-30%" width="120%" height="160%"><feDropShadow dx="0" dy="1.8" stdDeviation="1.1" flood-color="#3c260d" flood-opacity=".38"/></filter>',
+    back: bands([[0,30,'#f3e7c6'],[30,26,'#e0cc97'],[56,30,'#f5ead0'],[86,28,'#d8c089'],[114,30,'#f1e4c4'],[144,26,'#d3b97f'],[170,32,'#eaddb9']]),
+    feat:'<g opacity=".34"><ellipse cx="70" cy="60" rx="22" ry="6" fill="#fff4d4"/><ellipse cx="140" cy="120" rx="20" ry="6" fill="#a98b53"/><ellipse cx="50" cy="150" rx="18" ry="5" fill="#fbf0cf"/></g>',
+    ringBack:'<g transform="rotate(-13 100 100)" fill="none" stroke-linecap="round">' +
+      '<ellipse cx="100" cy="100" rx="130" ry="35" stroke="#9f7132" stroke-width="5" opacity=".48"/>' +
+      '<ellipse cx="100" cy="100" rx="116" ry="31" stroke="#b78a45" stroke-width="22" opacity=".38"/>' +
+      '<ellipse cx="100" cy="100" rx="116" ry="31" stroke="url(#saturnRingLight)" stroke-width="14" opacity=".86"/>' +
+      '<ellipse cx="100" cy="100" rx="101" ry="25" stroke="#fff0c2" stroke-width="4" opacity=".72"/></g>',
+    ringFront:'<g transform="rotate(-13 100 100)" fill="none" stroke-linecap="round" filter="url(#saturnRingShadow)">' +
+      '<path d="M16 113C48 139 152 139 184 113" stroke="#9e7133" stroke-width="22" opacity=".42"/>' +
+      '<path d="M20 109C51 130 149 130 180 109" stroke="url(#saturnRingLight)" stroke-width="14" opacity=".96"/>' +
+      '<path d="M31 106C59 121 141 121 169 106" stroke="#fff4ce" stroke-width="4.5" opacity=".9"/>' +
+      '<path d="M13 118C46 146 154 146 187 118" stroke="#6e4d25" stroke-width="4" opacity=".35"/></g>' },
+  uranus: { r:90, viewBox:'-24 -16 248 232', base:'<stop offset="0%" stop-color="#ddf9f3"/><stop offset="46%" stop-color="#93d6d8"/><stop offset="82%" stop-color="#58a0ab"/><stop offset="100%" stop-color="#336774"/>',
+    atmo:'#a9e6e4', dur:62,
+    defs:'<filter id="uranusRingBlur" x="-20%" y="-60%" width="140%" height="220%"><feGaussianBlur stdDeviation=".55"/></filter>',
+    ringBack:'<g transform="rotate(76 100 100)" fill="none" stroke-linecap="round" filter="url(#uranusRingBlur)">' +
+      '<ellipse cx="100" cy="100" rx="103" ry="15" stroke="#d7fffb" stroke-width="5" opacity=".34"/>' +
+      '<ellipse cx="100" cy="100" rx="116" ry="18" stroke="#8edcda" stroke-width="2" opacity=".38"/></g>',
+    feat:'<g fill="none" stroke="#d4f3ee" stroke-linecap="round" opacity=".22">' +
+      '<path d="M-10 70C40 64 90 72 140 68C175 65 205 70 212 68" stroke-width="14"/>' +
+      '<path d="M-8 110C45 104 95 110 145 108C180 106 205 110 214 108" stroke-width="16"/>' +
+      '<path d="M-10 146C40 142 92 146 142 146C180 146 205 144 213 146" stroke-width="12"/></g>' +
+      '<g transform="rotate(76 100 100)" opacity=".28"><path d="M100 13L100 187" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>' +
+      '<circle cx="100" cy="13" r="5" fill="#ffffff"/><circle cx="100" cy="187" r="5" fill="#58a0ab"/></g>',
+    ringFront:'<g transform="rotate(76 100 100)" fill="none" stroke-linecap="round">' +
+      '<path d="M17 105C48 117 152 117 183 105" stroke="#ecfffb" stroke-width="4" opacity=".5"/>' +
+      '<path d="M2 109C40 127 160 127 198 109" stroke="#6fc7c8" stroke-width="2" opacity=".48"/></g>' },
+  neptune: { r:92, base:'<stop offset="0%" stop-color="#cfe0ff"/><stop offset="46%" stop-color="#4a76d6"/><stop offset="82%" stop-color="#284a92"/><stop offset="100%" stop-color="#142a60"/>',
+    atmo:'#6f9bff', dur:50,
+    feat:'<g fill="none" stroke="#c5d8ff" stroke-linecap="round" opacity=".34">' +
+      '<path d="M-12 66C38 57 86 69 134 62C171 57 196 64 215 61" stroke-width="9"/>' +
+      '<path d="M-10 100C42 90 92 105 144 98C180 94 202 99 216 96" stroke-width="12"/>' +
+      '<path d="M-8 142C45 132 95 144 145 139C180 135 205 141 214 137" stroke-width="10"/></g>' +
+      '<ellipse cx="65" cy="124" rx="25" ry="15" fill="#10204b" opacity=".68"/>' +
+      '<ellipse cx="73" cy="120" rx="13" ry="7" fill="#253f8f" opacity=".72"/>' +
+      '<path d="M22 47C50 39 75 44 100 48" fill="none" stroke="#f4fbff" stroke-width="5" stroke-linecap="round" opacity=".48"/>' +
+      '<path d="M108 158C134 150 163 154 187 161" fill="none" stroke="#d9e8ff" stroke-width="6" stroke-linecap="round" opacity=".42"/>' },
+  pluto: { base:'<stop offset="0%" stop-color="#f0e7d3"/><stop offset="46%" stop-color="#c3b498"/><stop offset="82%" stop-color="#877a63"/><stop offset="100%" stop-color="#514638"/>',
+    atmo:'#bdb59c', dur:66,
+    feat: ells([[42,58,22,16],[150,86,20,15],[78,150,18,13],[174,152,15,12]], '#5f5240', '.45') +
+      ells([[112,56,18,12],[34,134,15,10],[138,150,14,9]], '#f1ead7', '.28'),
+    front:'<path d="M95 148C72 132 59 109 67 92C73 78 89 78 99 94C108 73 132 67 145 82C160 100 139 127 101 153C99 153 97 151 95 148Z" fill="#f8f0dc" opacity=".95"/>' +
+      '<path d="M71 88C84 82 96 86 102 97C91 99 81 104 70 111C64 103 64 94 71 88Z" fill="#fff6df" opacity=".42"/>' +
+      '<path d="M113 88C126 78 140 79 146 90C137 95 127 102 118 112C111 105 108 96 113 88Z" fill="#efe2c9" opacity=".34"/>' +
+      '<path d="M78 122C89 130 97 141 100 153C91 145 80 137 70 130C72 126 74 123 78 122Z" fill="#e8dcc6" opacity=".28"/>' },
+  /* 新增：月球——灰白色，布满陨石坑 */
+  moon: { base:'<stop offset="0%" stop-color="#f4f3ee"/><stop offset="46%" stop-color="#cbc9c2"/><stop offset="82%" stop-color="#908e87"/><stop offset="100%" stop-color="#54524c"/>',
+    dur:70,
+    feat: craters([[42,54,13],[80,36,8],[120,60,16],[152,40,9],[58,100,11],[100,112,18],[140,122,12],[40,142,10],[90,162,9],[164,150,13],[172,90,8],[28,82,7]]) +
+      ells([[70,128,16,11],[150,96,18,12]], '#7d7b74', '.35') },
+};
+/* 月球：直接采用 codex 用 gpt-image 流程生成的分层卡通月球 SVG */
+const MOON_LAYERED = `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 200 200" role="img" aria-label="月球">
+  <defs>
+    <clipPath id="moonDisc"><circle cx="100" cy="100" r="91"/></clipPath>
+    <radialGradient id="moonSurface" cx="34%" cy="28%" r="82%">
+      <stop offset="0%" stop-color="#fffdf2"/><stop offset="34%" stop-color="#e8e4d7"/>
+      <stop offset="68%" stop-color="#b8b2a6"/><stop offset="100%" stop-color="#6d6f78"/>
+    </radialGradient>
+    <radialGradient id="moonRimGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="68%" stop-color="#dfeaff" stop-opacity="0"/><stop offset="87%" stop-color="#dfeaff" stop-opacity=".42"/>
+      <stop offset="100%" stop-color="#dfeaff" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="moonShade" cx="38%" cy="30%" r="76%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity=".5"/><stop offset="34%" stop-color="#ffffff" stop-opacity="0"/>
+      <stop offset="70%" stop-color="#151724" stop-opacity="0"/><stop offset="100%" stop-color="#151724" stop-opacity=".62"/>
+    </radialGradient>
+    <linearGradient id="mareFill" x1="0" x2="1" y1="0" y2="1">
+      <stop offset="0%" stop-color="#b8b7b2" stop-opacity=".88"/><stop offset="100%" stop-color="#888b90" stop-opacity=".84"/>
+    </linearGradient>
+    <filter id="moonSoftLift" x="-12%" y="-12%" width="124%" height="124%"><feDropShadow dx="0" dy="1.2" stdDeviation=".9" flood-color="#3a3b42" flood-opacity=".24"/></filter>
+    <filter id="moonCrispShadow" x="-18%" y="-18%" width="136%" height="136%"><feDropShadow dx="1.2" dy="1.4" stdDeviation=".75" flood-color="#4d4e56" flood-opacity=".28"/></filter>
+    <filter id="moonGlow" x="-22%" y="-22%" width="144%" height="144%"><feGaussianBlur stdDeviation="2.4" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  </defs>
+  <circle cx="100" cy="100" r="99" fill="url(#moonRimGlow)" filter="url(#moonGlow)" opacity=".9"/>
+  <g clip-path="url(#moonDisc)">
+    <circle cx="100" cy="100" r="91" fill="url(#moonSurface)"/>
+    <g opacity=".28" fill="none" stroke="#f6f4eb" stroke-linecap="round">
+      <path d="M18 84C46 74 72 78 98 86C127 95 153 96 183 84" stroke-width="2"/>
+      <path d="M14 125C43 116 74 120 101 130C128 140 157 141 188 130" stroke-width="1.8"/>
+      <path d="M35 48C57 40 80 42 100 51" stroke-width="1.5"/>
+    </g>
+    <g filter="url(#moonSoftLift)" opacity=".7">
+      <path fill="url(#mareFill)" d="M43 61C58 47 79 53 84 73C90 95 75 117 55 111C40 106 32 77 43 61Z"/>
+      <path fill="url(#mareFill)" d="M112 45C130 36 154 43 162 59C171 77 154 87 133 83C114 79 100 61 112 45Z"/>
+      <path fill="url(#mareFill)" d="M109 113C126 102 151 108 159 126C168 146 151 163 128 160C106 157 91 127 109 113Z"/>
+      <path fill="#a3a4a3" d="M83 128C95 122 108 128 110 141C101 151 84 151 77 141C73 136 76 131 83 128Z" opacity=".6"/>
+      <path fill="#c6c2b8" d="M142 94C153 90 164 96 166 108C158 117 143 116 136 107C132 102 135 97 142 94Z" opacity=".52"/>
+    </g>
+    <g filter="url(#moonCrispShadow)">
+      <g opacity=".9"><circle cx="70" cy="84" r="11.5" fill="#9d9d99"/><circle cx="67" cy="81" r="8.1" fill="#cfcac0"/><circle cx="63" cy="77" r="3" fill="#f6f3ea" opacity=".58"/></g>
+      <g opacity=".78"><circle cx="126" cy="58" r="8.6" fill="#97989a"/><circle cx="123" cy="55" r="5.8" fill="#c9c5bc"/></g>
+      <g opacity=".82"><circle cx="136" cy="139" r="13.5" fill="#8d8f92"/><circle cx="132" cy="135" r="9" fill="#c2beb5"/><circle cx="127" cy="131" r="3.4" fill="#f1ede4" opacity=".5"/></g>
+      <g opacity=".72"><circle cx="55" cy="143" r="8.2" fill="#989895"/><circle cx="52" cy="140" r="5.3" fill="#c8c4ba"/></g>
+      <g opacity=".68"><circle cx="157" cy="101" r="6.8" fill="#929498"/><circle cx="155" cy="99" r="4.4" fill="#c6c1b8"/></g>
+    </g>
+    <g fill="#70727a" opacity=".55">
+      <circle cx="88" cy="39" r="3.8"/><circle cx="40" cy="103" r="4.5"/><circle cx="97" cy="75" r="3.2"/><circle cx="145" cy="87" r="3.6"/>
+      <circle cx="116" cy="163" r="3.4"/><circle cx="166" cy="55" r="2.7"/><circle cx="70" cy="122" r="2.8"/>
+    </g>
+    <g fill="#ffffff" opacity=".36">
+      <circle cx="86" cy="37" r="1.5"/><circle cx="38" cy="100" r="1.6"/><circle cx="95" cy="73" r="1.1"/><circle cx="143" cy="85" r="1.3"/><circle cx="164" cy="53" r="1"/>
+    </g>
+    <path d="M23 62C39 26 77 8 116 15C152 21 181 49 190 86C179 53 150 30 114 25C76 20 42 35 23 62Z" fill="#fffdf7" opacity=".25"/>
+    <circle cx="100" cy="100" r="91" fill="url(#moonShade)"/>
+  </g>
+</svg>`;
+/* 站立的宇航员（致敬第一个登月的阿姆斯特朗）：白色舱外服 + 金色面罩 + 生命背包 + 美国臂章 */
+const ASTRONAUT = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 300" role="img" aria-label="宇航员">
+  <defs>
+    <radialGradient id="astVisor" cx="38%" cy="32%" r="74%">
+      <stop offset="0%" stop-color="#fff0bc"/><stop offset="42%" stop-color="#e2a836"/><stop offset="100%" stop-color="#4f3510"/>
+    </radialGradient>
+    <linearGradient id="astSuit" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff"/><stop offset="100%" stop-color="#cfd3dd"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="100" cy="291" rx="60" ry="10" fill="#000" opacity=".3"/>
+  <!-- 生命维持背包 -->
+  <rect x="66" y="98" width="68" height="94" rx="15" fill="#bfc4d0"/>
+  <rect x="74" y="108" width="52" height="22" rx="6" fill="#a7adbb"/>
+  <!-- 腿 -->
+  <g fill="url(#astSuit)" stroke="#b7bcc8" stroke-width="2">
+    <path d="M84 196q-5 46 -8 66q-1 11 -15 11q-13 0 -12 -11q5 -42 9 -66Z"/>
+    <path d="M116 196q5 46 8 66q1 11 15 11q13 0 12 -11q-5 -42 -9 -66Z"/>
+  </g>
+  <!-- 靴子 -->
+  <g fill="#9aa0ad" stroke="#878d9a" stroke-width="1.5">
+    <path d="M46 268q-3 16 1 21q5 5 22 5q15 0 15 -9l0 -16Z"/>
+    <path d="M154 268q3 16 -1 21q-5 5 -22 5q-15 0 -15 -9l0 -16Z"/>
+  </g>
+  <!-- 躯干 -->
+  <path d="M68 122q-7 40 5 80q27 11 54 0q12 -40 5 -80q-33 -15 -64 0Z" fill="url(#astSuit)" stroke="#b7bcc8" stroke-width="2"/>
+  <!-- 胸前控制板 -->
+  <rect x="84" y="150" width="32" height="28" rx="5" fill="#3f4559"/>
+  <circle cx="92" cy="160" r="3.2" fill="#ff5d52"/><circle cx="104" cy="160" r="3.2" fill="#4cc36a"/>
+  <rect x="88" y="169" width="24" height="4" rx="2" fill="#9aa3bd"/>
+  <!-- 手臂 -->
+  <g fill="url(#astSuit)" stroke="#b7bcc8" stroke-width="2">
+    <path d="M70 126q-28 5 -38 46q-3 12 9 15q11 1 13 -10q7 -29 24 -35Z"/>
+    <path d="M130 126q28 5 38 46q3 12 -9 15q-11 1 -13 -10q-7 -29 -24 -35Z"/>
+  </g>
+  <!-- 手套 -->
+  <circle cx="36" cy="184" r="13" fill="#ccd1dc" stroke="#b1b6c2" stroke-width="2"/>
+  <circle cx="164" cy="184" r="13" fill="#ccd1dc" stroke="#b1b6c2" stroke-width="2"/>
+  <!-- 美国臂章（左肩） -->
+  <g>
+    <rect x="66" y="128" width="22" height="14" rx="2" fill="#f4f6fb" stroke="#c4c9d4" stroke-width="1"/>
+    <rect x="66" y="130.3" width="22" height="2.4" fill="#d23b3b"/>
+    <rect x="66" y="135.1" width="22" height="2.4" fill="#d23b3b"/>
+    <rect x="66" y="139.9" width="22" height="2.1" fill="#d23b3b"/>
+    <rect x="66" y="128" width="10" height="7" fill="#2b3a78"/>
+  </g>
+  <!-- 颈圈 -->
+  <rect x="80" y="108" width="40" height="16" rx="8" fill="#e6e9f0"/>
+  <!-- 头盔 -->
+  <circle cx="100" cy="74" r="44" fill="#f1f3f8" stroke="#cdd2dd" stroke-width="3"/>
+  <!-- 面罩 -->
+  <ellipse cx="100" cy="76" rx="30" ry="32" fill="url(#astVisor)"/>
+  <ellipse cx="88" cy="62" rx="11" ry="7" fill="#fff" opacity=".4"/>
+</svg>`;
+function detailBallHTML(key, px) {
+  if (key === 'earth') return earthSVG(px);
+  if (key === 'sun')   return sunSVG(px);
+  if (key === 'moon')  return MOON_LAYERED;
+  return planetSVG(px, PLANET_SVG[key], key);
+}
+
+/* ============================================================
+   四、各类幻灯片的渲染函数
+   ============================================================ */
+function factsHTML(key) {
+  return '<div class="facts">' + BODIES[key].facts.map(function (f) {
+    return '<div class="fact reveal"><span class="emo">' + f[0] + '</span><span>' + f[1] + '</span></div>';
+  }).join('') + '</div>';
+}
+
+// 单颗天体详情页（太阳 / 水星 / 土星 等）
+function bodySlide(key, px) {
+  const b = BODIES[key];
+  px = px || 'clamp(150px, 38vh, 340px)';
+  return '<div class="stage reveal" style="width:' + px + ';height:' + px + '">' + '__BALL_' + key + '__' + '</div>' +
+    '<h2 class="h2 reveal" style="margin-top:.4em"><span class="big-title" style="font-size:var(--h2-size)">' + b.name + '</span> ' +
+      '<span class="pinyin">' + b.pinyin + '</span></h2>' +
+    '<div class="reveal" style="margin-top:.6em">' + factsHTML(key).replace('class="facts"', 'class="facts" style="margin:0 auto"') + '</div>';
+}
+
+const deck = document.getElementById('deck');
+
+/* 幻灯片清单（顺序对应演讲稿） */
+const SLIDES = [];
+
+// 整图铺满、缓慢推近的叙事场景页（缺的图由 codex 生成）
+function scenePage(img) {
+  return '<div class="bg scene-zoom" style="background-image:url(' + img + ')"></div>';
+}
+
+// 1. 宇宙：浩瀚星海（codex 生成 cosmos-bg）
+SLIDES.push({ render: function () { return scenePage('assets/cosmos-bg.png'); } });
+// 2. 银河系：旋涡星系（codex 生成 galaxy-bg）
+SLIDES.push({ render: function () { return scenePage('assets/galaxy-bg.png'); } });
+
+// 3. 太阳系大家庭（全景，纯视觉无文字）
+SLIDES.push({ render: () => {
+  // 8 条轨道 + 8 颗行星按 CSS 动画公转
+  let rings = '', orbs = '';
+  PLANET_ORDER.forEach(function (key, i) {
+    const pct = 24 + i * 9.2;                 // 轨道直径占容器百分比
+    rings += '<div class="orbit-ring" style="width:' + pct + '%;height:' + pct + '%"></div>';
+    const dur = 14 + i * 5;                    // 越远转得越慢
+    const start = -(i * 41) % 360;             // 错开起始角度
+    const sz = 'clamp(12px, ' + (1.4 + BODIES[key].sizeFrac * 26).toFixed(2) + 'vw, 46px)';
+    orbs += '<div class="orb" style="--r:' + (pct / 2) + '%;animation-duration:' + dur + 's;animation-delay:' + start + 's">' +
+      '<div class="orb-planet" style="--r:calc(' + (pct / 2) + ' * (min(92vw,78vh)) / 100)">' +
+      '<div style="width:' + sz + ';height:' + sz + '" data-ball="' + key + '"></div></div></div>';
+  });
+  return '<div class="panorama reveal">' +
+      '<div class="orbit-field">' + rings + orbs + '</div>' +
+      '<div class="pano-sun" style="width:clamp(46px,10vw,104px);height:clamp(46px,10vw,104px)">__BALL_sun__</div>' +
+    '</div>';
+}});
+
+// 2-11. 每颗天体一页：氛围背景图 + 会动的星球 SVG（无文字）
+function heroSlide(key, opts) {
+  opts = opts || {};
+  const bg = opts.bg || ('assets/' + key + '-bg.png');
+  const size = opts.size || 'min(66vh, 66vw)';
+  const cls = opts.cls ? (' ' + opts.cls) : '';
+  return '<div class="bg" style="background-image:url(' + bg + ')"></div>' +
+    '<div class="hero stage reveal' + cls + '" style="width:' + size + ';height:' + size + '">__BALL_' + key + '__</div>';
+}
+['sun', 'mercury', 'venus', 'earth', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune'].forEach(function (key) {
+  SLIDES.push({ render: function () { return heroSlide(key); } });
+});
+
+// 13. 站在月球上看地球（codex 生成的 moon-bg）+ 站立的宇航员（阿姆斯特朗）
+SLIDES.push({ render: function () {
+  return '<div class="bg" style="background-image:url(assets/moon-bg.png)"></div>' +
+    '<div class="astronaut reveal">' + ASTRONAUT + '</div>';
+}});
+
+// 14. 爱护地球：它是我们唯一的家，要保护它（codex 生成 protect-earth-bg）
+SLIDES.push({ render: function () { return scenePage('assets/protect-earth-bg.png'); } });
+
+/* ============================================================
+   五、构建 DOM：渲染所有 slide，并把 __BALL_xxx__ / data-ball
+       占位替换成真正的星球
+   ============================================================ */
+SLIDES.forEach(function (s, i) {
+  const sec = document.createElement('section');
+  sec.className = 'slide';
+  let html = s.render();
+  // 大星球占位符 __BALL_key__ → 详情 SVG（用 200px 渲染，再由容器缩放）
+  html = html.replace(/__BALL_(\w+)__/g, function (_, key) {
+    return '<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center" data-detail="' + key + '"></div>';
+  });
+  sec.innerHTML = html;
+  // 小星球占位 data-ball → 静态小球；大星球 data-detail → 详情 SVG
+  sec.querySelectorAll('[data-ball]').forEach(function (el) {
+    el.innerHTML = ballHTML(el.dataset.ball, '100%').replace(/width:100%px/g, 'width:100%');
+  });
+  deck.appendChild(sec);
+});
+// data-ball 的小球需要真实像素，改为用 viewBox 自适应：直接重画为 100% 尺寸的球
+deck.querySelectorAll('[data-ball]').forEach(function (el) {
+  const key = el.dataset.ball;
+  const b = BODIES[key];
+  if (key === 'saturn') {
+    el.innerHTML = '<div class="saturn-wrap" style="width:100%;height:100%;font-size:' +
+      'min(' + el.style.width + ',' + el.style.height + ')">' +
+      '<div class="saturn-ring outer"></div><div class="saturn-ring"></div>' +
+      '<div class="ball p-saturn" style="width:64%;height:64%"></div></div>';
+  } else {
+    el.innerHTML = '<div class="ball ' + b.cls + '" style="width:100%;height:100%">' + (b.feature || '') + '</div>';
+  }
+});
+// data-detail 的大星球用固定 200 视图框的 SVG，再用 100% 充满容器
+deck.querySelectorAll('[data-detail]').forEach(function (el) {
+  const key = el.dataset.detail;
+  el.innerHTML = detailBallHTML(key, 200);
+  const svg = el.querySelector('svg');
+  if (svg) { svg.removeAttribute('width'); svg.removeAttribute('height');
+    svg.style.width = '100%'; svg.style.height = '100%'; svg.style.maxHeight = '100%';
+    svg.setAttribute('preserveAspectRatio', 'xMidYMid meet'); }
+});
+
+/* ============================================================
+   六、翻页控制器：键盘 / 触摸 / 滚轮 / 导航点 / 进度条
+   ============================================================ */
+const slides = Array.from(deck.children);
+const dotsWrap = document.getElementById('navDots');
+const progress = document.getElementById('progress');
+const prevBtn = document.getElementById('prev');
+const nextBtn = document.getElementById('next');
+let cur = 0;
+
+// 导航点（先清空，防止重复打开文件时叠加）
+dotsWrap.innerHTML = '';
+slides.forEach(function (_, i) {
+  const d = document.createElement('button');
+  d.setAttribute('aria-label', '第 ' + (i + 1) + ' 页');
+  d.addEventListener('click', () => go(i));
+  dotsWrap.appendChild(d);
+});
+const dots = Array.from(dotsWrap.children);
+
+function go(i) {
+  cur = Math.max(0, Math.min(slides.length - 1, i));
+  deck.style.transform = 'translateX(' + (-cur * 100) + 'vw)';
+  slides.forEach((s, idx) => s.classList.toggle('current', idx === cur));
+  dots.forEach((d, idx) => d.classList.toggle('active', idx === cur));
+  progress.style.width = ((cur + 1) / slides.length * 100) + '%';
+  prevBtn.disabled = cur === 0;
+  nextBtn.disabled = cur === slides.length - 1;
+}
+const next = () => go(cur + 1);
+const prev = () => go(cur - 1);
+nextBtn.addEventListener('click', next);
+prevBtn.addEventListener('click', prev);
+
+// 键盘
+document.addEventListener('keydown', function (e) {
+  if (e.target.isContentEditable) return;       // 编辑名字时不翻页
+  if (['ArrowRight', 'ArrowDown', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); next(); }
+  else if (['ArrowLeft', 'ArrowUp', 'PageUp'].includes(e.key)) { e.preventDefault(); prev(); }
+  else if (e.key === 'Home') go(0);
+  else if (e.key === 'End') go(slides.length - 1);
+});
+
+// 滚轮（节流）
+let wheelLock = false;
+window.addEventListener('wheel', function (e) {
+  if (wheelLock || Math.abs(e.deltaY) < 18) return;
+  wheelLock = true;
+  (e.deltaY > 0 ? next : prev)();
+  setTimeout(() => wheelLock = false, 700);
+}, { passive: true });
+
+// 触摸滑动
+let tx = 0, ty = 0;
+window.addEventListener('touchstart', e => { tx = e.touches[0].clientX; ty = e.touches[0].clientY; }, { passive: true });
+window.addEventListener('touchend', function (e) {
+  const dx = e.changedTouches[0].clientX - tx;
+  const dy = e.changedTouches[0].clientY - ty;
+  if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) (dx < 0 ? next : prev)();
+}, { passive: true });
+
+window.addEventListener('resize', () => { deck.style.transform = 'translateX(' + (-cur * 100) + 'vw)'; });
+
+/* ============================================================
+   七、封面可编辑：班级 / 名字 自动存到本地（localStorage）
+   ============================================================ */
+document.querySelectorAll('.editable').forEach(function (el) {
+  const k = 'taikong_' + el.dataset.key;
+  const saved = localStorage.getItem(k);
+  if (saved) el.textContent = saved;
+  el.addEventListener('focus', function () {
+    if (el.textContent === 'X' || el.textContent === '＿＿') {
+      const r = document.createRange(); r.selectNodeContents(el);
+      const sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r);
+    }
+  });
+  el.addEventListener('input', () => localStorage.setItem(k, el.textContent.trim()));
+});
+
+go(0);
+</script>
+</body>
+</html>
